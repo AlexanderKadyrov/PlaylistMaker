@@ -31,7 +31,7 @@ class TrackPlaylistFragment : Fragment() {
     private fun showEmptyState() {
         binding?.trackMediaPlaceholder?.apply {
             textView.setText(R.string.track_playlist_empty)
-            addButton.isVisible = false
+            addButton.isVisible = true
         }
     }
 
