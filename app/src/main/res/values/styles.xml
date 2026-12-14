@@ -54,4 +54,26 @@
         <item name="android:layout_gravity">end</item>
         <item name="android:checked">true</item>
     </style>
+
+    <style name="TabLayoutStyle" parent="Widget.MaterialComponents.TabLayout">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@android:color/transparent</item>
+        <item name="android:layout_marginStart">16dp</item>
+        <item name="android:layout_marginEnd">16dp</item>
+        <item name="tabTextColor">@color/blackWhite</item>
+        <item name="tabSelectedTextColor">@color/blackWhite</item>
+        <item name="tabIndicatorColor">@color/blackWhite</item>
+        <item name="tabIndicatorHeight">2dp</item>
+        <item name="tabRippleColor">@null</item>
+        <item name="tabTextAppearance">@style/TabLayoutTextStyle</item>
+    </style>
+
+    <style name="TabLayoutTextStyle" parent="TextAppearance.Design.Tab">
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/ys_display_medium</item>
+        <item name="fontFamily">@font/ys_display_medium</item>
+        <item name="textAllCaps">false</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
 </resources>

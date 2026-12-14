@@ -25,4 +25,6 @@
     <string name="track_genre_name_text_view">Жанр</string>
     <string name="track_country_name_text_view">Страна</string>
     <string name="track_time_zero">00:00</string>
+    <string name="track_favorite">Избранные треки</string>
+    <string name="track_playlist">Плейлисты</string>
 </resources>
