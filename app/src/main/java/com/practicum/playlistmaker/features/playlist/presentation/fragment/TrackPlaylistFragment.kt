@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.databinding.FragmentTrackPlaylistBinding
@@ -31,7 +30,7 @@ class TrackPlaylistFragment : Fragment() {
     private fun showEmptyState() {
         binding?.trackMediaPlaceholder?.apply {
             textView.setText(R.string.track_playlist_empty)
-            addButton.isVisible = true
+            addButton.visibility = View.VISIBLE
         }
     }
 
