@@ -7,8 +7,12 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.databinding.FragmentTrackFavoriteBinding
+import com.practicum.playlistmaker.features.favorite.presentation.vm.TrackFavoriteViewModel
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class TrackFavoriteFragment : Fragment() {
+
+    private val viewModel by viewModel<TrackFavoriteViewModel>()
 
     private var binding: FragmentTrackFavoriteBinding? = null
 

@@ -7,8 +7,12 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.databinding.FragmentTrackPlaylistBinding
+import com.practicum.playlistmaker.features.playlist.presentation.vm.TrackPlaylistViewModel
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class TrackPlaylistFragment : Fragment() {
+
+    private val viewModel by viewModel<TrackPlaylistViewModel>()
 
     private var binding: FragmentTrackPlaylistBinding? = null
 
