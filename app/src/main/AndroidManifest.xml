@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
-
     <application
         android:name=".App"
         android:allowBackup="true"
@@ -27,15 +25,13 @@
             android:name=".features.player.presentation.activity.TrackPlayerActivity"
             android:exported="false" />
         <activity
-            android:name=".features.main.presentation.MainActivity"
+            android:name=".features.root.presentation.activity.RootActivity"
             android:exported="true"
-            android:theme="@style/Theme.Main">
+            android:windowSoftInputMode="adjustNothing">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
     </application>
-
 </manifest>

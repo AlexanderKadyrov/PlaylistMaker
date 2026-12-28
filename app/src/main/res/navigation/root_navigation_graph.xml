@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root_navigation_graph"
+    app:startDestination="@id/mediaFragment">
+
+    <fragment
+        android:id="@+id/mediaFragment"
+        android:name="com.practicum.playlistmaker.features.media.presentation.fragment.MediaFragment"
+        android:label="MediaFragment" />
+    <fragment
+        android:id="@+id/trackSearchFragment"
+        android:name="com.practicum.playlistmaker.features.search.presentation.fragment.TrackSearchFragment"
+        android:label="TrackSearchFragment">
+        <action
+            android:id="@+id/action_trackSearchFragment_to_trackPlayerFragment"
+            app:destination="@id/trackPlayerFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="com.practicum.playlistmaker.features.settings.presentation.fragment.SettingsFragment"
+        android:label="SettingsFragment" />
+    <fragment
+        android:id="@+id/trackPlayerFragment"
+        android:name="com.practicum.playlistmaker.features.player.presentation.fragment.TrackPlayerFragment"
+        android:label="TrackPlayerFragment" />
+</navigation>
