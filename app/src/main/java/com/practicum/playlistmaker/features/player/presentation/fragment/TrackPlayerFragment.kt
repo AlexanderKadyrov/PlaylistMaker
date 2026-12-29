@@ -1,54 +1,61 @@
-package com.practicum.playlistmaker.features.player.presentation.activity
+package com.practicum.playlistmaker.features.player.presentation.fragment
 
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
+import android.view.View
+import androidx.core.os.BundleCompat
 import androidx.core.view.isVisible
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.practicum.playlistmaker.R
+import com.practicum.playlistmaker.core.delegates.viewBinding
 import com.practicum.playlistmaker.core.domain.model.Track
-import com.practicum.playlistmaker.core.extensions.configureToolbar
-import com.practicum.playlistmaker.core.extensions.getParcelableModel
-import com.practicum.playlistmaker.databinding.ActivityTrackBinding
+import com.practicum.playlistmaker.databinding.FragmentTrackPlayerBinding
 import com.practicum.playlistmaker.features.player.presentation.vm.TrackPlayerState
 import com.practicum.playlistmaker.features.player.presentation.vm.TrackPlayerViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
 
-class TrackPlayerActivity : AppCompatActivity() {
+class TrackPlayerFragment : Fragment(R.layout.fragment_track_player) {
 
     private val viewModel by viewModel<TrackPlayerViewModel> {
-        val track = getParcelableModel<Track>(Track.TRACK_INTENT_EXTRA)
-            ?: error("Track must be passed to TrackPlayerActivity")
+        val track = BundleCompat.getParcelable(
+            requireArguments(),
+            Track.TRACK_INTENT_EXTRA,
+            Track::class.java
+        ) ?: error("Track must be passed to TrackPlayerFragment")
         parametersOf(track)
     }
 
-    private val binding by lazy { ActivityTrackBinding.inflate(layoutInflater) }
+    private val binding by viewBinding(FragmentTrackPlayerBinding::bind)
 
     override fun onPause() {
-        super.onPause()
         viewModel.onPause()
+        super.onPause()
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(binding.root)
-        configureToolbar()
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
         configureUI()
         observeViewModel()
     }
 
     private fun configureUI() = with(binding) {
+        toolbar.setNavigationOnClickListener {
+            findNavController().navigateUp()
+        }
+
         playPauseButton.setOnClickListener {
             viewModel.playbackControl()
         }
     }
 
     private fun observeViewModel() {
-        viewModel.trackModelState.observe(this) { track ->
+        viewModel.trackModelState.observe(viewLifecycleOwner) { track ->
             render(track)
         }
-        viewModel.trackPlayerState.observe(this) { state ->
+        viewModel.trackPlayerState.observe(viewLifecycleOwner) { state ->
             render(state)
         }
     }
@@ -72,7 +79,7 @@ class TrackPlayerActivity : AppCompatActivity() {
         trackGenreValueTextView.text = track.primaryGenreName
         trackCountryValueTextView.text = track.country
 
-        Glide.with(this@TrackPlayerActivity)
+        Glide.with(this@TrackPlayerFragment)
             .load(track.artworkUrl())
             .placeholder(R.drawable.ic_track_placeholder)
             .transform(RoundedCorners(10))

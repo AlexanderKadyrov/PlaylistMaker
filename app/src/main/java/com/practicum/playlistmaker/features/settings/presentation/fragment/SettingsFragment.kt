@@ -1,26 +1,25 @@
-package com.practicum.playlistmaker.features.settings.presentation.activity
+package com.practicum.playlistmaker.features.settings.presentation.fragment
 
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
+import android.view.View
+import androidx.fragment.app.Fragment
 import com.practicum.playlistmaker.R
-import com.practicum.playlistmaker.core.extensions.configureToolbar
+import com.practicum.playlistmaker.core.delegates.viewBinding
 import com.practicum.playlistmaker.core.extensions.intentActionSend
 import com.practicum.playlistmaker.core.extensions.intentActionSendTo
 import com.practicum.playlistmaker.core.extensions.intentActionView
-import com.practicum.playlistmaker.databinding.ActivitySettingsBinding
+import com.practicum.playlistmaker.databinding.FragmentSettingsBinding
 import com.practicum.playlistmaker.features.settings.presentation.vm.SettingsViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
-class SettingsActivity : AppCompatActivity() {
+class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
     private val viewModel by viewModel<SettingsViewModel>()
 
-    private val binding by lazy { ActivitySettingsBinding.inflate(layoutInflater) }
+    private val binding by viewBinding(FragmentSettingsBinding::bind)
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(binding.root)
-        configureToolbar()
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
         configureUI()
         observeViewModel()
     }
@@ -55,7 +54,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun observeViewModel() {
-        viewModel.state.observe(this) { isDarkTheme ->
+        viewModel.state.observe(viewLifecycleOwner) { isDarkTheme ->
             render(isDarkTheme)
         }
     }

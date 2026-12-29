@@ -1,27 +1,28 @@
-package com.practicum.playlistmaker.features.search.presentation.activity
+package com.practicum.playlistmaker.features.search.presentation.fragment
 
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import androidx.appcompat.app.AppCompatActivity
+import android.view.View
 import androidx.core.view.isVisible
 import androidx.core.widget.doOnTextChanged
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
+import com.practicum.playlistmaker.R
+import com.practicum.playlistmaker.core.delegates.viewBinding
 import com.practicum.playlistmaker.core.domain.model.Track
-import com.practicum.playlistmaker.core.extensions.configureToolbar
 import com.practicum.playlistmaker.core.extensions.hideKeyboard
-import com.practicum.playlistmaker.core.extensions.startActivity
-import com.practicum.playlistmaker.databinding.ActivitySearchBinding
-import com.practicum.playlistmaker.features.player.presentation.activity.TrackPlayerActivity
+import com.practicum.playlistmaker.databinding.FragmentTrackSearchBinding
 import com.practicum.playlistmaker.features.search.presentation.adapters.TrackSearchConcatAdapter
 import com.practicum.playlistmaker.features.search.presentation.vm.TrackSearchState
 import com.practicum.playlistmaker.features.search.presentation.vm.TrackSearchViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
-class TrackSearchActivity : AppCompatActivity() {
+class TrackSearchFragment : Fragment(R.layout.fragment_track_search) {
 
     private val viewModel by viewModel<TrackSearchViewModel>()
 
-    private val binding by lazy { ActivitySearchBinding.inflate(layoutInflater) }
+    private val binding by viewBinding(FragmentTrackSearchBinding::bind)
 
     private val handler = Handler(Looper.getMainLooper())
 
@@ -30,16 +31,19 @@ class TrackSearchActivity : AppCompatActivity() {
     private val trackSearchConcatAdapter = TrackSearchConcatAdapter(
         onItemClick = { track ->
             if (clickDebounce()) {
-                startTrackActivity(track)
+                openTrackPlayer(track)
             }
         }
     )
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(binding.root)
+    override fun onDestroyView() {
+        handler.removeCallbacksAndMessages(null)
+        isAllowedClick = true
+        super.onDestroyView()
+    }
 
-        configureToolbar()
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
         configureUI()
         observeViewModel()
     }
@@ -71,7 +75,7 @@ class TrackSearchActivity : AppCompatActivity() {
     }
 
     private fun observeViewModel() {
-        viewModel.state.observe(this) { state ->
+        viewModel.state.observe(viewLifecycleOwner) { state ->
             render(state)
         }
     }
@@ -109,11 +113,14 @@ class TrackSearchActivity : AppCompatActivity() {
         }
     }
 
-    private fun startTrackActivity(track: Track) {
+    private fun openTrackPlayer(track: Track) {
         viewModel.store(track)
-        startActivity<TrackPlayerActivity>(
-            key = Track.TRACK_INTENT_EXTRA,
-            data = track
+        val args = Bundle().apply {
+            putParcelable(Track.TRACK_INTENT_EXTRA, track)
+        }
+        findNavController().navigate(
+            R.id.action_trackSearchFragment_to_trackPlayerFragment,
+            args
         )
     }
 
@@ -126,7 +133,7 @@ class TrackSearchActivity : AppCompatActivity() {
         return current
     }
 
-    companion object Companion {
+    companion object {
         private const val CLICK_DEBOUNCE_DELAY = 1000L
     }
 }
