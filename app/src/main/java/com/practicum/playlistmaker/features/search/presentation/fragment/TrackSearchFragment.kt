@@ -25,6 +25,7 @@ class TrackSearchFragment : Fragment(R.layout.fragment_track_search) {
     private val binding by viewBinding(FragmentTrackSearchBinding::bind)
 
     private val handler = Handler(Looper.getMainLooper())
+
     private var isAllowedClick = true
 
     private val trackSearchConcatAdapter = TrackSearchConcatAdapter(
