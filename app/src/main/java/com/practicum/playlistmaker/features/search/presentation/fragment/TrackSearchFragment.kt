@@ -35,16 +35,16 @@ class TrackSearchFragment : Fragment(R.layout.fragment_track_search) {
         }
     )
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        configureUI()
-        observeViewModel()
-    }
-
     override fun onDestroyView() {
         handler.removeCallbacksAndMessages(null)
         isAllowedClick = true
         super.onDestroyView()
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        configureUI()
+        observeViewModel()
     }
 
     private fun configureUI() = with(binding) {
