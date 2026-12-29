@@ -36,8 +36,9 @@ class TrackSearchFragment : Fragment(R.layout.fragment_track_search) {
         }
     )
 
-    override fun onDestroyView() {
+    override fun onDestroyView() = with(binding) {
         handler.removeCallbacksAndMessages(null)
+        recyclerView.adapter = null
         isAllowedClick = true
         super.onDestroyView()
     }
