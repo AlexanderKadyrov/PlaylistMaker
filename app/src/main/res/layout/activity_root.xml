@@ -21,6 +21,8 @@
         android:id="@+id/bottomNavigationView"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:background="@color/whiteBlack"
+        app:elevation="0dp"
         app:itemIconTint="@color/bottom_navigation_color"
         app:itemTextAppearanceActive="@style/BottomNavTextStyle"
         app:itemTextAppearanceInactive="@style/BottomNavTextStyle"
