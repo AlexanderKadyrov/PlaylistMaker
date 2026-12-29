@@ -5,12 +5,14 @@ import android.os.Handler
 import android.os.Looper
 import com.practicum.playlistmaker.features.player.domain.AudioPlayer
 import com.practicum.playlistmaker.features.player.domain.AudioPlayerState
+import java.util.concurrent.Executors
 
 class AudioPlayerImpl : AudioPlayer {
 
     private var onChangeState: ((AudioPlayerState) -> Unit)? = null
     private var onChangeCurrentPosition: ((Int) -> Unit)? = null
 
+    private val executor = Executors.newSingleThreadExecutor()
     private val handler = Handler(Looper.getMainLooper())
     private val timerTask = object : Runnable {
         override fun run() {
@@ -20,6 +22,7 @@ class AudioPlayerImpl : AudioPlayer {
     }
 
     private var state = AudioPlayerState.DEFAULT
+    private var isReleased = false
 
     private var player = MediaPlayer()
 
@@ -30,38 +33,63 @@ class AudioPlayerImpl : AudioPlayer {
     ) {
         this.onChangeState = onChangeState
         this.onChangeCurrentPosition = onChangeCurrentPosition
-        player.setDataSource(url)
-        player.prepareAsync()
-        player.setOnPreparedListener {
-            changeState(AudioPlayerState.PREPARED)
+        if (url.isBlank()) {
+            return
         }
-        player.setOnCompletionListener {
-            player.seekTo(0)
-            changeState(AudioPlayerState.END)
+
+        executor.execute {
+            if (isReleased) {
+                return@execute
+            }
+            try {
+                player.setDataSource(url)
+                player.setOnPreparedListener {
+                    if (!isReleased) {
+                        handler.post { changeState(AudioPlayerState.PREPARED) }
+                    }
+                }
+                player.setOnCompletionListener {
+                    if (!isReleased) {
+                        player.seekTo(0)
+                        handler.post { changeState(AudioPlayerState.END) }
+                    }
+                }
+                player.prepareAsync()
+            } catch (_: Exception) {
+
+            }
         }
     }
 
     override fun playbackControl() {
         when (state) {
-            AudioPlayerState.PLAYING -> {
-                pause()
-            }
-
-            AudioPlayerState.PREPARED, AudioPlayerState.PAUSED, AudioPlayerState.END -> {
-                start()
-            }
-
-            else -> {}
+            AudioPlayerState.PLAYING -> pause()
+            AudioPlayerState.PREPARED, AudioPlayerState.PAUSED, AudioPlayerState.END -> start()
+            else -> Unit
         }
     }
 
     override fun onPause() {
-        pause()
+        if (state == AudioPlayerState.PLAYING) {
+            pause()
+        }
     }
 
     override fun onDestroy() {
-        stop()
-        player.release()
+        isReleased = true
+        handler.removeCallbacks(timerTask)
+        val currentState = state
+        executor.execute {
+            try {
+                if (currentState == AudioPlayerState.PLAYING || currentState == AudioPlayerState.PAUSED) {
+                    player.stop()
+                }
+                player.release()
+            } catch (_: Exception) {
+                
+            }
+        }
+        executor.shutdown()
     }
 
     private fun start() {
@@ -74,26 +102,16 @@ class AudioPlayerImpl : AudioPlayer {
         changeState(AudioPlayerState.PAUSED)
     }
 
-    private fun stop() {
-        player.stop()
-        changeState(AudioPlayerState.END)
-    }
-
     private fun changeState(state: AudioPlayerState) {
         when (state) {
-            AudioPlayerState.PLAYING -> {
-                handler.post(timerTask)
-            }
-
-            else -> {
-                handler.removeCallbacks(timerTask)
-            }
+            AudioPlayerState.PLAYING -> handler.post(timerTask)
+            else -> handler.removeCallbacks(timerTask)
         }
         this.state = state
         onChangeState?.invoke(state)
     }
 
-    companion object Companion {
+    companion object {
         private const val TIMER_DELAY = 500L
     }
 }
