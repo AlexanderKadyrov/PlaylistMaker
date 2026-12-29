@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
-import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
@@ -115,9 +114,12 @@ class TrackSearchFragment : Fragment(R.layout.fragment_track_search) {
 
     private fun openTrackPlayer(track: Track) {
         viewModel.store(track)
+        val args = Bundle().apply {
+            putParcelable(Track.TRACK_INTENT_EXTRA, track)
+        }
         findNavController().navigate(
             R.id.action_trackSearchFragment_to_trackPlayerFragment,
-            bundleOf(Track.TRACK_INTENT_EXTRA to track)
+            args
         )
     }
 
